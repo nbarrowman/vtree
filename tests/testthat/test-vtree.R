@@ -481,4 +481,23 @@ test_that("legend",{
             .n = 3, .pct = 50), M = list(.n = 3, .pct = 50))))))
 )
 })
+
+
+test_that("specfill",{
+  colors10 <- c("green","orange","purple","pink","white","black","brown","gray","yellow","tan")
+  df10 <- data.frame(
+    Level1 = c("One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"),
+    Level2 = rep(c("A","B"), 5),
+    Level3 = paste0("V", 1:10)
+  )
+  script1 <- vtree(df10, "Level1", specfill = list(Level1 = colors10), getscript = TRUE)
+  for (col_val in colors10) {
+    expect_true(grepl(paste0("fillcolor=<", col_val, ">"), script1, fixed = TRUE))
+  }
+  script2 <- vtree(df10, "Level1 Level2 Level3", specfill = list(Level1 = colors10), getscript = TRUE)
+  for (col_val in colors10) {
+    expect_true(grepl(paste0("fillcolor=<", col_val, ">"), script2, fixed = TRUE))
+  }
+})
+
   
