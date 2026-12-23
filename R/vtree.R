@@ -2195,13 +2195,15 @@ vtree <- function (
           valuecolors <- rep(NAfillcolor,length(values))
         }
         if (Nnonmissing>0) {
-          if (is.null(fillcolor) & (Nnonmissing>length(col) || (seq & (vars[i]=="sequence")) || (pattern & (vars[i]=="pattern")) || (row==0))) {
+          has_fillcolor <- !is.null(fillcolor) && (vars[i] %in% names(fillcolor))
+          has_specfill <- !is.null(specfill) && (vars[i] %in% names(specfill)) && !is.null(specfill[[vars[i]]])
+          if (!has_fillcolor && !has_specfill && (Nnonmissing>length(col) || (seq & (vars[i]=="sequence")) || (pattern & (vars[i]=="pattern")) || (row==0))) {
             # Too many values to permit distinct colors
             valuecolors[values!="NA"] <- col[[1]][row] # "grey90"
             names(valuecolors) <- values
             varlabelcolors[i] <- col[[1]][row] # "grey90"
           } else {
-            if (!is.null(fillcolor) && (vars[i] %in% names(fillcolor))) {
+            if (has_fillcolor) {
               if (is.null(NAfillcolor)) {
                 valuecolors[TRUE] <- fillcolor[names(fillcolor)==vars[i]]
               } else {
@@ -2211,7 +2213,7 @@ vtree <- function (
                 varlabelcolors[i] <- fillcolor[names(fillcolor)==vars[i]]
               }
             } else
-            if (!is.null(specfill)) {
+            if (has_specfill) {
               if (is.null(NAfillcolor)) {
                 valuecolors[TRUE] <- specfill[[vars[[i]]]]
               } else {
